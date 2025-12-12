@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تخفیف‌ها - فروشگاه آنلاین من</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* فونت فارسی */
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap');
+
+        /* هدر صفحه تخفیف‌ها */
+        .discount-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 3rem;
+        }
+        
+        .discount-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        
+        .discount-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            text-align: center;
+        }
+        
+        /* کارت محصولات تخفیف‌خورده */
+        .discount-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 2rem;
+        }
+        
+        .discount-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .discount-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .discount-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .discount-card:hover .discount-image img {
+            transform: scale(1.05);
+        }
+        
+        .discount-info {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .discount-category {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .discount-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .discount-price {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+        }
+        
+        .price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .old-price {
+            font-size: 1rem;
+            color: #6c757d;
+            text-decoration: line-through;
+        }
+        
+        .add-to-cart {
+            width: 100%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+        
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+                
+        /* رسپانسیو */
+        @media (max-width: 768px) {
+            .discount-header {
+                padding: 2rem 0;
+            }
+            
+            .discount-title {
+                font-size: 2rem;
+            }
+            
+            .discount-subtitle {
+                font-size: 1rem;
+            }
+            
+            .discount-image {
+                height: 180px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .discount-header {
+                padding: 1.5rem 0;
+            }
+            
+            .discount-title {
+                font-size: 1.75rem;
+            }
+            
+            .discount-subtitle {
+                font-size: 0.95rem;
+            }
+            
+            .discount-image {
+                height: 160px;
+            }
+            
+            .discount-info {
+                padding: 1rem;
+            }
+            
+            .discount-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- هدر صفحه تخفیف‌ها -->
+    <div class="discount-header">
+        <div class="container">
+            <h1 class="discount-title">تخفیف‌های ویژه</h1>
+            <p class="discount-subtitle">بهترین محصولات با قیمت‌های استثنایی</p>
+        </div>
+    </div>
+
+    <!-- بخش اصلی -->
+    <div class="container">
+        <!-- گرید محصولات تخفیف‌خورده -->
+        <div class="row">
+            {% for product in products %}
+                {% if product.has_discount %}                            
+                <div class="col-lg-3 col-md-6">
+                    <div class="discount-card">
+                        <div class="discount-image">
+                            <img src="{{product.image.url}}">
+                        </div>
+                        <div class="discount-info">
+                            <div class="discount-category">{{product.category}}</div>
+                            <h3 class="discount-title">{{product.name}}</h3>
+                            <div class="discount-price">
+                                <span class="price">{{product.get_final_price|intcomma}}</span>
+                                <span class="old-price">{{product.price|intcomma}}</span>
+                            </div>
+                            <form method="POST" action="{% url 'cart:add_cart' product.id  %}">
+                                {% csrf_token %}
+                            <button class="add-to-cart">افزودن به سبد خرید</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+{% endblock content %}
